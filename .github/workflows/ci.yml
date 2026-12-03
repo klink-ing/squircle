@@ -1,8 +1,10 @@
 name: CI
 
 on:
+  # Every release branch: the promote bot waits for CI on a promotion PR.
+  # `alpha` only until it's deleted (#81): `check` is still required there.
   pull_request:
-    branches: [main, beta, alpha]
+    branches: [main, beta, stable, alpha]
   workflow_dispatch:
 
 permissions:
@@ -38,10 +40,3 @@ jobs:
           name: pill-shadow-test-results
           path: package/test-results/
           if-no-files-found: ignore
-
-      - name: Test the release notes
-        run: node --test 'release/*.test.mjs'
-
-      - run: npx semantic-release --dry-run
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

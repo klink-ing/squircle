@@ -1,8 +1,9 @@
 name: Deploy demo site
 
 on:
+  # stable, so the site matches what `@latest` installs.
   push:
-    branches: [main]
+    branches: [stable]
   workflow_dispatch:
 
 permissions:
