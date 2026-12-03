@@ -2,7 +2,7 @@ name: Sync README code blocks
 
 on:
   pull_request:
-    branches: [main, beta, alpha]
+    branches: [main, beta, stable]
   workflow_dispatch:
 
 permissions:
@@ -10,6 +10,12 @@ permissions:
 
 jobs:
   sync-readme:
+    # Promotions and syncs are skipped: their heads are release branches,
+    # which only the release bot may push to, and the PRs that brought the
+    # changes in already ran this.
+    if: >-
+      !contains(fromJSON('["main", "beta", "stable"]'), github.head_ref) &&
+      !startsWith(github.head_ref, 'sync/')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
