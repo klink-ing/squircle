@@ -7,7 +7,7 @@ name: Promotion guard
 
 on:
   pull_request:
-    branches: [main, beta, stable, alpha] # alpha until it's deleted (#81)
+    branches: [main, beta, stable]
     types: [opened, edited, synchronize, reopened]
 
 permissions: {}
