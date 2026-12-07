@@ -1,5 +1,10 @@
 .tour-root {
   padding-block: 1rem 3rem;
+  /* Reach into the page gutter and clip there, so text waiting off to the side
+     of a slide can't widen the page, and focus rings still have room. */
+  margin-inline: -1rem;
+  padding-inline: 1rem;
+  overflow-x: clip;
   font-variant-numeric: tabular-nums;
 }
 .tour-root input,
@@ -25,8 +30,10 @@
 .tour-content {
   position: relative;
   min-width: 0;
-  overflow-x: clip;
-  overflow-clip-margin: 0.5rem;
+  /* Clip sliding text at the sides but leave room for focus rings. Unlike
+     overflow-clip-margin, this works with one axis and in Safari. It only
+     clips painting, so .tour-root keeps the text out of the page width. */
+  clip-path: inset(-100vmax -0.5rem);
 }
 /* Match Tailwind's base layer so its important [hidden] rule can be overridden. */
 @layer base {
