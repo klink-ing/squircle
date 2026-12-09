@@ -26,8 +26,52 @@ jobs:
 
       - run: vp run ready
 
+      # The browsers are cached per Playwright version. The tests run headless, so
+      # Chromium only needs its headless shell, not the full Chrome for Testing build.
+      # The browsers' system packages are still installed on every run, but the
+      # downloaded .deb files are cached per runner image, so apt only unpacks them.
+      - name: Read the Playwright version and runner image
+        id: playwright
+        run: |
+          echo "version=$(node -p "require('./package/node_modules/@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+          echo "image=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+
+      # actions/cache can't restore into root's /var/cache/apt, so apt keeps its
+      # downloads in a folder the runner owns.
+      - name: Keep apt downloads where they can be cached
+        run: |
+          mkdir -p ~/apt-archives/partial
+          printf '%s\n' \
+            "Dir::Cache::Archives \"$HOME/apt-archives\";" \
+            'APT::Keep-Downloaded-Packages "true";' \
+            'Binary::apt::APT::Keep-Downloaded-Packages "true";' \
+            | sudo tee /etc/apt/apt.conf.d/99ci-archives > /dev/null
+          sudo rm -f /etc/apt/apt.conf.d/docker-clean
+
+      - name: Cache browser system packages
+        uses: actions/cache@v4
+        with:
+          path: ~/apt-archives
+          key: apt-${{ steps.playwright.outputs.image }}-playwright-${{ steps.playwright.outputs.version }}
+
+      - name: Cache Playwright browsers
+        id: browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
       - name: Install browsers for shadow regressions
-        run: vp exec --filter @klinking/squircle playwright install --with-deps chromium webkit
+        if: steps.browsers.outputs.cache-hit != 'true'
+        run: vp exec --filter @klinking/squircle playwright install --with-deps --only-shell chromium webkit
+
+      - name: Install browser system dependencies
+        if: steps.browsers.outputs.cache-hit == 'true'
+        run: vp exec --filter @klinking/squircle playwright install-deps chromium webkit
+
+      # apt wrote the files as root; the cache is saved as the runner user.
+      - name: Let the cache read apt's downloads
+        run: sudo chown -R "$(id -u):$(id -g)" ~/apt-archives
 
       - name: Test pill shadows in the browser
         run: vp run @klinking/squircle#test:browser
