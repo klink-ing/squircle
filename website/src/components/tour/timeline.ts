@@ -2,16 +2,15 @@ import gsap from "gsap";
 import { SLIDES, type TourSlide } from "./slides";
 import { createTextTargets } from "./text";
 import { initialTracks } from "./state";
+import { concurrentReturn, type ConcurrentReturn } from "./strength";
 
 export interface Checkpoint {
   id: string;
   start: number;
   duration: number;
   textStart: number;
-  strengthReturn: "before" | "with-transition";
-  strengthReturnStart?: number;
-  strengthReturnEnd?: number;
-  strengthReturnEase?: gsap.EaseString | gsap.EaseFunction;
+  // Present when strength returns alongside this slide's transition instead of before it.
+  strengthReturn?: ConcurrentReturn;
   time: number;
 }
 
@@ -62,22 +61,15 @@ export function createTourTimeline(
     timeline.addLabel(`${slide.id}:enter`, start);
     timeline.addLabel(slide.id, time);
     const textStart = Number((start + (transition.labels["text:enter"] ?? 0)).toFixed(7));
-    const strengthTween = slide.strengthReturnWith
-      ? transition.getTweensOf(tracks).find((tween) => slide.strengthReturnWith! in tween.vars)
-      : undefined;
-    if (slide.strengthReturnWith && !strengthTween) {
-      throw new Error(`Slide ${slide.id} has no tween for ${slide.strengthReturnWith}`);
-    }
     checkpoints.push({
       id: slide.id,
       start,
       duration: transition.duration(),
       textStart,
       time,
-      strengthReturn: slide.strengthReturn ?? "before",
-      strengthReturnStart: strengthTween?.startTime(),
-      strengthReturnEnd: strengthTween?.endTime(),
-      strengthReturnEase: strengthTween?.vars.ease ?? (strengthTween ? "power1.out" : undefined),
+      strengthReturn: slide.strengthReturnWith
+        ? concurrentReturn(transition, tracks, slide.strengthReturnWith)
+        : undefined,
     });
     return transition;
   });

@@ -19,7 +19,7 @@ export interface TourSlide {
   content: (props: SlideContentProps) => ReactNode;
   nextLabel: string;
   strength?: boolean;
-  strengthReturn?: "before" | "with-transition";
+  // Return strength alongside this graphic tween, rather than before the transition starts.
   strengthReturnWith?: keyof GraphicTracks;
   // Extra time after the last animation, before stopping for the reader.
   hold: number;
@@ -148,7 +148,6 @@ export const SLIDES: readonly TourSlide[] = [
   {
     id: "correction",
     heading: "The correction",
-    strengthReturn: "with-transition",
     strengthReturnWith: "apparentCorrection",
     content: ({ amount, enabled, onAmountChange }) => (
       <div>

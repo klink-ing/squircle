@@ -10,7 +10,8 @@ import { checkpointAtTime, createTourTimeline, narrativeAtTime } from "./timelin
 import { DEFAULT_STRENGTH } from "./state";
 import { HEADLINE_LINE_STAGGER, PARAGRAPH_DELAY, PARAGRAPH_STAGGER, type TextProxy } from "./text";
 import { SLIDES, TEXT_ENTER_DISTANCE, type TourSlide } from "./slides";
-import { createPlayback, STRENGTH_RETURN_SPEED, type PlaybackState } from "./playback";
+import { createPlayback, type PlaybackState } from "./playback";
+import { createStrength, STRENGTH_RETURN_SPEED } from "./strength";
 import { correctedRadius, perceivedRadius } from "../../math";
 
 const authored = createTourTimeline(() => {});
@@ -30,7 +31,8 @@ function fixture(initialAmount = DEFAULT_STRENGTH) {
   const tour = createTourTimeline(() => {});
   let state: PlaybackState = { destination: 0, moving: false };
   let focusCount = 0;
-  let chosen = initialAmount;
+  const strength = createStrength();
+  strength.set(initialAmount);
   const controls = createPlayback(
     tour,
     () => {},
@@ -38,14 +40,9 @@ function fixture(initialAmount = DEFAULT_STRENGTH) {
       state = value;
     },
     () => focusCount++,
-    {
-      get: () => chosen,
-      set: (value) => {
-        chosen = value;
-      },
-    },
+    strength,
   );
-  const at = (position: number | string, amount = chosen) => {
+  const at = (position: number | string, amount = strength.get()) => {
     tour.timeline.seek(position);
     return graphicFromTracks(tour.tracks, amount);
   };
@@ -55,7 +52,7 @@ function fixture(initialAmount = DEFAULT_STRENGTH) {
     at,
     state: () => state,
     focusCount: () => focusCount,
-    strength: () => chosen,
+    strength: strength.get,
   };
 }
 
@@ -166,11 +163,11 @@ describe("strength return before Next", () => {
       const distance = Math.abs(amount - DEFAULT_STRENGTH);
       const gap = CORRECTION.start - APPARENT_RADIUS.time;
       const impact = f.transitions[CHECKPOINTS.indexOf(CORRECTION)]!.labels.impact!;
-      expect(CORRECTION.strengthReturnEnd).toBe(impact);
+      expect(CORRECTION.strengthReturn!.end).toBe(impact);
       const blueTween = f.transitions[CHECKPOINTS.indexOf(CORRECTION)]!.getTweensOf(f.tracks).find(
         (tween) => "apparentCorrection" in tween.vars,
       )!;
-      expect(CORRECTION.strengthReturnEase).toBe(blueTween.vars.ease);
+      expect(CORRECTION.strengthReturn!.ease).toBe(blueTween.vars.ease);
       run.time(gap + impact / 2);
       expect(f.timeline.time()).toBeGreaterThan(CORRECTION.start);
       expect(f.tracks.apparentCorrection).toBeGreaterThan(0);
@@ -212,13 +209,13 @@ describe("strength return before Next", () => {
         const paused = f.timeline.time();
         f.controls.resume();
         expect(f.timeline.time()).toBe(paused);
-        const remainingLead = CORRECTION.start + CORRECTION.strengthReturnEnd! - paused;
+        const remainingLead = CORRECTION.start + CORRECTION.strengthReturn!.end - paused;
         playheadDriver(f.timeline).time(remainingLead / 2);
         expect(f.strength()).toBeGreaterThan(DEFAULT_STRENGTH);
         const phase =
-          (paused + remainingLead / 2 - CORRECTION.start) / CORRECTION.strengthReturnEnd!;
+          (paused + remainingLead / 2 - CORRECTION.start) / CORRECTION.strengthReturn!.end;
         expect(f.strength()).toBeCloseTo(
-          3 + (DEFAULT_STRENGTH - 3) * gsap.parseEase(CORRECTION.strengthReturnEase!)(phase),
+          3 + (DEFAULT_STRENGTH - 3) * gsap.parseEase(CORRECTION.strengthReturn!.ease)(phase),
           5,
         );
         playheadDriver(f.timeline).time(remainingLead);

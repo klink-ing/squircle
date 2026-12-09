@@ -1,14 +1,13 @@
 import gsap from "gsap";
 import { checkpointAtTime, type createTourTimeline } from "./timeline";
-import { DEFAULT_STRENGTH } from "./state";
-
-// Strength units per second: a full 1.0 change takes 0.25s; no distance takes no time.
-export const STRENGTH_RETURN_SPEED = 4;
-
-interface StrengthInput {
-  get: () => number;
-  set: (value: number) => void;
-}
+import {
+  addReturnWith,
+  createStrength,
+  isAtDefault,
+  resetStrength,
+  returnBefore,
+  type Strength,
+} from "./strength";
 
 export interface PlaybackState {
   destination: number;
@@ -21,7 +20,7 @@ export function createPlayback(
   publish: () => void,
   onChange: (state: PlaybackState) => void,
   onSettled: () => void,
-  strength?: StrengthInput,
+  strength: Strength = createStrength(),
 ) {
   const { timeline, checkpoints } = tour;
   let destination = 0;
@@ -55,46 +54,22 @@ export function createPlayback(
     destination = index;
     const stop = checkpoints[index]!;
     const from = timeline.time();
-    const concurrent = stop.strengthReturn === "with-transition" && from < stop.time;
-    const value = { amount: strength?.get() ?? DEFAULT_STRENGTH };
-    const distance = Math.abs(value.amount - DEFAULT_STRENGTH);
+    const concurrent =
+      stop.strengthReturn !== undefined && from < stop.time && !isAtDefault(strength);
     if (reduced) {
-      if (concurrent && distance > 0) strength!.set(DEFAULT_STRENGTH);
+      if (concurrent) resetStrength(strength);
       seekStop(index);
       return;
     }
     moving = true; // Synchronous guard: rapid activation cannot skip a reading stop.
     notify();
     const playhead = timeline.tweenTo(stop.id, { ease: "none" });
-    if (concurrent && distance > 0) {
+    if (concurrent) {
       movingStrength = true;
       // One native timeline owns both motions, so cancellation and pause/resume stay atomic.
       driver = gsap.timeline({ onComplete: () => settle(true) });
       driver.add(playhead, 0);
-      const start = stop.start + (stop.strengthReturnStart ?? 0);
-      const end = stop.start + (stop.strengthReturnEnd ?? 0);
-      const returnStart = Math.max(0, start - from);
-      const synchronized = stop.strengthReturnEnd !== undefined;
-      const duration = synchronized
-        ? Math.max(0, end - Math.max(from, start))
-        : distance / STRENGTH_RETURN_SPEED;
-      const progress = end > start ? gsap.utils.clamp(0, 1, (from - start) / (end - start)) : 1;
-      const ease = gsap.parseEase(stop.strengthReturnEase ?? "none");
-      const easedStart = ease(progress);
-      // On resume, continue the same easing segment instead of restarting its acceleration.
-      const remainingEase = (time: number) =>
-        (ease(progress + (1 - progress) * time) - easedStart) / (1 - easedStart);
-      driver.to(
-        value,
-        {
-          amount: DEFAULT_STRENGTH,
-          duration,
-          ease: synchronized ? (progress < 1 ? remainingEase : "none") : "power2.out",
-          onUpdate: () => strength!.set(value.amount),
-          onComplete: () => strength!.set(DEFAULT_STRENGTH),
-        },
-        returnStart,
-      );
+      addReturnWith(driver, strength, stop.strengthReturn!, stop.start, from);
     } else {
       driver = playhead;
       driver.eventCallback("onComplete", () => settle(true));
@@ -103,10 +78,8 @@ export function createPlayback(
   const returnStrength = (advance: () => void, index: number) => {
     cancel();
     destination = index;
-    const value = { amount: strength?.get() ?? DEFAULT_STRENGTH };
-    const distance = Math.abs(value.amount - DEFAULT_STRENGTH);
-    if (reduced || distance === 0) {
-      if (distance > 0) strength!.set(DEFAULT_STRENGTH);
+    if (reduced || isAtDefault(strength)) {
+      resetStrength(strength);
       advance();
       return;
     }
@@ -114,16 +87,9 @@ export function createPlayback(
     pendingNext = advance;
     notify();
     // Keep the slide's playhead still until the live input has returned to the default.
-    driver = gsap.to(value, {
-      amount: DEFAULT_STRENGTH,
-      duration: distance / STRENGTH_RETURN_SPEED,
-      ease: "power2.out",
-      onUpdate: () => strength!.set(value.amount),
-      onComplete: () => {
-        pendingNext = undefined;
-        strength!.set(DEFAULT_STRENGTH);
-        advance();
-      },
+    driver = returnBefore(strength, () => {
+      pendingNext = undefined;
+      advance();
     });
   };
   return {
@@ -137,7 +103,7 @@ export function createPlayback(
       const unfinished = timeline.time() < checkpoints[destination]!.time - 0.001;
       const explore = !unfinished && destination === checkpoints.length - 1;
       const index = unfinished || explore ? destination : destination + 1;
-      if (!explore && checkpoints[index]!.strengthReturn === "with-transition") {
+      if (!explore && checkpoints[index]!.strengthReturn) {
         move(index);
         return;
       }
@@ -155,7 +121,7 @@ export function createPlayback(
     setReducedMotion(value: boolean) {
       reduced = value;
       if (reduced && moving) {
-        if (movingStrength) strength?.set(DEFAULT_STRENGTH);
+        if (movingStrength) resetStrength(strength);
         if (pendingNext) returnStrength(pendingNext, destination);
         else seekStop(destination);
       }

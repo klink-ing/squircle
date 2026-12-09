@@ -12,6 +12,7 @@ import {
   type Checkpoint,
 } from "./tour/timeline";
 import { DEFAULT_STRENGTH, initialTracks } from "./tour/state";
+import { createStrength } from "./tour/strength";
 import { SLIDES } from "./tour/slides";
 import { createPlayback, type PlaybackState } from "./tour/playback";
 import { useMediaQuery } from "./tour/useMediaQuery";
@@ -23,7 +24,6 @@ export default function GuidedExplorer() {
   const root = useRef<HTMLDivElement>(null);
   const tour = useRef<ReturnType<typeof createTourTimeline> | null>(null);
   const controls = useRef<ReturnType<typeof createPlayback> | null>(null);
-  const chosen = useRef(DEFAULT_STRENGTH);
   const [amount, setAmount] = useState(DEFAULT_STRENGTH);
   const [view, setView] = useState({ time: 0, graphic: graphicFromTracks(initialTracks()) });
   const [playback, setPlayback] = useState<PlaybackState>({ destination: 0, moving: true });
@@ -38,13 +38,19 @@ export default function GuidedExplorer() {
   const transitionDuration = stop?.duration ?? 0;
   const localTime = Math.max(0, Math.min(view.time - (stop?.start ?? 0), transitionDuration));
 
+  const strengthRef = useRef<ReturnType<typeof createStrength>>(null);
+  const strength = (strengthRef.current ??= createStrength((value) => {
+    setAmount(value);
+    publish(); // Immediate graphic update without recreating the input or the timeline.
+  }));
+
   const publish = useCallback(() => {
     const current = tour.current;
     if (current) {
       const time = current.timeline.time();
-      setView({ time, graphic: graphicFromTracks(current.tracks, chosen.current) });
+      setView({ time, graphic: graphicFromTracks(current.tracks, strength.get()) });
     }
-  }, []);
+  }, [strength]);
 
   const { contextSafe } = useGSAP(
     () => {
@@ -57,14 +63,7 @@ export default function GuidedExplorer() {
         publish,
         setPlayback,
         () => requestFocus((v) => v + 1),
-        {
-          get: () => chosen.current,
-          set: (value) => {
-            chosen.current = value;
-            setAmount(value);
-            publish();
-          },
-        },
+        strength,
       );
       controls.current = transport;
       transport.start(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -94,18 +93,13 @@ export default function GuidedExplorer() {
     [],
   );
 
-  const changeAmount = (value: number) => {
-    chosen.current = value;
-    setAmount(value);
-    publish(); // Immediate graphic update without recreating the input or the timeline.
-  };
   const next = contextSafe(() => {
     controls.current?.next(() => {
       const current = tour.current;
       if (current) {
         // Keep the tour drawing; the correction toggle now drives both radii together.
         setExplore({
-          ...graphicFromTracks(current.tracks, chosen.current),
+          ...graphicFromTracks(current.tracks, strength.get()),
           apparentCorrection: undefined,
         });
       }
@@ -147,7 +141,7 @@ export default function GuidedExplorer() {
               active={narrativeActive}
               amount={amount}
               strengthActive={strengthActive}
-              onAmountChange={changeAmount}
+              onAmountChange={strength.set}
             />
             <nav aria-label="Tour navigation" className="tour-navigation">
               <button type="button" onClick={back} disabled={playback.destination === 0}>
