@@ -2,9 +2,8 @@ name: CI
 
 on:
   # Every release branch: the promote bot waits for CI on a promotion PR.
-  # `alpha` only until it's deleted (#81): `check` is still required there.
   pull_request:
-    branches: [main, beta, stable, alpha]
+    branches: [main, beta, stable]
   workflow_dispatch:
 
 permissions:
