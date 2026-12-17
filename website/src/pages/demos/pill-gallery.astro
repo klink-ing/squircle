@@ -115,8 +115,7 @@ const sections: Section[] = [
         note: "A conic gradient.",
       },
       {
-        classes:
-          "bg-[repeating-conic-gradient(#0ea5e9_0_25%,#f59e0b_0_50%)] bg-size-[28px_28px]",
+        classes: "bg-[repeating-conic-gradient(#0ea5e9_0_25%,#f59e0b_0_50%)] bg-size-[28px_28px]",
         note: "A repeating image, positioned against the box as usual.",
       },
       { classes: "bg-indigo-500/40", note: "Translucent, so the page shows through." },
@@ -212,7 +211,8 @@ const sections: Section[] = [
       "Tab through these. The pill picks up focus states like any other, outside the box included; with no utility at all the browser's own focus ring shows, around the stadium.",
     examples: [
       {
-        classes: "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white",
+        classes:
+          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white",
         note: "An offset outline on keyboard focus.",
         build: "button",
       },
@@ -275,13 +275,16 @@ const sections: Section[] = [
         build: "standalone",
       },
       {
-        classes:
-          "--squircle-pill-box-shadow: 0 8px 16px rgb(0 0 0 / 0.6)",
+        classes: "--squircle-pill-box-shadow: 0 8px 16px rgb(0 0 0 / 0.6)",
         note: "A box shadow; initialization reserves its painting space automatically.",
         build: "standalone",
         light: true,
       },
-      { classes: "t", note: "Capped at the top, from the attribute alone.", build: "standalone-side" },
+      {
+        classes: "t",
+        note: "Capped at the top, from the attribute alone.",
+        build: "standalone-side",
+      },
       { classes: "l", note: "Capped at the left.", build: "standalone-side" },
       { classes: "e", note: "Capped at the inline end.", build: "standalone-side" },
       {
@@ -314,132 +317,138 @@ const STANDALONE_BACKGROUND = "background: #6366f1";
   </head>
   <body class="bg-zinc-950 px-4 py-8 text-zinc-100 sm:px-8">
     <main class="mx-auto max-w-6xl">
-      <p class="mb-2 text-sm"><a href="/demos" class="text-indigo-400 hover:underline">← Demos</a></p>
+      <p class="mb-2 text-sm">
+        <a href="/demos" class="text-indigo-400 hover:underline">
+          ← Demos
+        </a>
+      </p>
       <h1 class="mb-2 text-3xl font-bold">Pill gallery</h1>
-      <p class="mb-4 text-sm"><a href="/demos/pill-shadows" class="text-indigo-400 hover:underline">Compare shadows with plain Tailwind →</a></p>
+      <p class="mb-4 text-sm">
+        <a href="/demos/pill-shadows" class="text-indigo-400 hover:underline">
+          Compare shadows with plain Tailwind →
+        </a>
+      </p>
       <p class="mb-4 max-w-3xl text-sm text-zinc-400">
         Every pill below is <code class="text-zinc-300">{PILL}</code> plus the classes in its label,
-        unless its section says otherwise.
-        Switch modes to compare how each is drawn; each loads the page afresh. The notes describe a
-        shaped pill: with no shaping each is a plain stadium, so what the shape would erase still
-        shows.
+        unless its section says otherwise. Switch modes to compare how each is drawn; each loads the
+        page afresh. The notes describe a shaped pill: with no shaping each is a plain stadium, so
+        what the shape would erase still shows.
       </p>
       <nav class="mb-2 flex flex-wrap gap-2 text-sm" aria-label="Drawing mode">
-        {
-          modes.map(([mode, label]) => (
-            <a
-              href={`?mode=${mode}`}
-              data-mode={mode}
-              class="rounded border border-zinc-700 px-3 py-1 hover:border-indigo-500"
-            >
-              {label}
-            </a>
-          ))
-        }
+        {modes.map(([mode, label]) => (
+          <a
+            href={`?mode=${mode}`}
+            data-mode={mode}
+            class="rounded border border-zinc-700 px-3 py-1 hover:border-indigo-500"
+          >
+            {label}
+          </a>
+        ))}
       </nav>
       <p class="mb-4 text-sm text-zinc-400">
-        Drawn by <span id="drawn-by" class="text-zinc-200">…</span>
+        Drawn by{" "}
+        <span id="drawn-by" class="text-zinc-200">
+          …
+        </span>
       </p>
       <PillGalleryControls client:only="react" />
 
-      {
-        sections.map((section) => (
-          <section class="mb-12">
-            <h2 class="mb-1 text-xl font-semibold">{section.title}</h2>
-            <p class="mb-5 max-w-3xl text-sm text-zinc-400">{section.intro}</p>
-            <ul class="grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-x-6 gap-y-8">
-              {section.examples.map(({ classes, note, build = "pill", light, rtl, bordered }) => (
-                <li class="flex flex-col items-start gap-3">
-                  <div
-                    dir={rtl ? "rtl" : undefined}
-                    class:list={[
-                      "flex items-center",
-                      (section.light || light)
-                        ? "h-28 self-stretch rounded-lg bg-zinc-100 px-6"
-                        : build === "tall"
-                          ? "h-40 px-3"
-                          : "h-20 px-3",
-                    ]}
-                  >
-                    {build === "pill" && <div class={`${PILL} ${classes}`} />}
-                    {build === "tall" && (
-                      <div class={`squircle-pill h-36 w-12 bg-indigo-500 ${classes}`} />
-                    )}
-                    {build === "square" && (
-                      <div class={`squircle-pill size-16 bg-indigo-500 ${classes}`} />
-                    )}
-                    {build === "group" && (
-                      <div class="flex gap-0.5">
-                        <button
-                          type="button"
-                          class:list={[
-                            "squircle-pill squircle-pill-s h-10 bg-indigo-500 px-4 text-sm font-medium",
-                            bordered && "border-2 border-white",
-                          ]}
-                        >
-                          Day
-                        </button>
-                        <button
-                          type="button"
-                          class:list={[
-                            "h-10 bg-indigo-500 px-4 text-sm font-medium",
-                            bordered && "border-2 border-white",
-                          ]}
-                        >
-                          Week
-                        </button>
-                        <button
-                          type="button"
-                          class:list={[
-                            "squircle-pill squircle-pill-e h-10 bg-indigo-500 px-4 text-sm font-medium",
-                            bordered && "border-2 border-white",
-                          ]}
-                        >
-                          Month
-                        </button>
-                      </div>
-                    )}
-                    {build === "standalone-side" && (
-                      <div
-                        data-squircle-pill={classes}
-                        class="h-12 w-40 text-zinc-100"
-                        style={STANDALONE_BACKGROUND}
-                      />
-                    )}
-                    {build === "nested" && (
-                      <div class={`${PILL} flex items-center gap-3 px-3 ${classes}`}>
-                        <div class="squircle-pill size-6 bg-violet-300" />
-                        <span class="text-sm">Label</span>
-                      </div>
-                    )}
-                    {build === "standalone" && (
-                      <div
-                        data-squircle-pill
-                        class="h-12 w-40 text-zinc-100"
-                        style={`${STANDALONE_BACKGROUND}; ${classes}`}
-                      />
-                    )}
-                    {build === "button" && (
-                      <button type="button" class={`${PILL} text-sm font-medium ${classes}`}>
-                        Tab to me
+      {sections.map((section) => (
+        <section class="mb-12">
+          <h2 class="mb-1 text-xl font-semibold">{section.title}</h2>
+          <p class="mb-5 max-w-3xl text-sm text-zinc-400">{section.intro}</p>
+          <ul class="grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-x-6 gap-y-8">
+            {section.examples.map(({ classes, note, build = "pill", light, rtl, bordered }) => (
+              <li class="flex flex-col items-start gap-3">
+                <div
+                  dir={rtl ? "rtl" : undefined}
+                  class:list={[
+                    "flex items-center",
+                    section.light || light
+                      ? "h-28 self-stretch rounded-lg bg-zinc-100 px-6"
+                      : build === "tall"
+                        ? "h-40 px-3"
+                        : "h-20 px-3",
+                  ]}
+                >
+                  {build === "pill" && <div class={`${PILL} ${classes}`} />}
+                  {build === "tall" && (
+                    <div class={`squircle-pill h-36 w-12 bg-indigo-500 ${classes}`} />
+                  )}
+                  {build === "square" && (
+                    <div class={`squircle-pill size-16 bg-indigo-500 ${classes}`} />
+                  )}
+                  {build === "group" && (
+                    <div class="flex gap-0.5">
+                      <button
+                        type="button"
+                        class:list={[
+                          "squircle-pill h-10 squircle-pill-s bg-indigo-500 px-4 text-sm font-medium",
+                          bordered && "border-2 border-white",
+                        ]}
+                      >
+                        Day
                       </button>
-                    )}
-                  </div>
-                  <div>
-                    <p class="font-mono text-xs break-all text-zinc-200">
-                      {build === "standalone-side"
-                        ? `data-squircle-pill="${classes}"`
-                        : classes || "(no classes)"}
-                      {rtl && " · dir=rtl"}
-                    </p>
-                    <p class="mt-1 text-xs text-zinc-400">{note}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))
-      }
+                      <button
+                        type="button"
+                        class:list={[
+                          "h-10 bg-indigo-500 px-4 text-sm font-medium",
+                          bordered && "border-2 border-white",
+                        ]}
+                      >
+                        Week
+                      </button>
+                      <button
+                        type="button"
+                        class:list={[
+                          "squircle-pill h-10 squircle-pill-e bg-indigo-500 px-4 text-sm font-medium",
+                          bordered && "border-2 border-white",
+                        ]}
+                      >
+                        Month
+                      </button>
+                    </div>
+                  )}
+                  {build === "standalone-side" && (
+                    <div
+                      data-squircle-pill={classes}
+                      class="h-12 w-40 text-zinc-100"
+                      style={STANDALONE_BACKGROUND}
+                    />
+                  )}
+                  {build === "nested" && (
+                    <div class={`${PILL} flex items-center gap-3 px-3 ${classes}`}>
+                      <div class="squircle-pill size-6 bg-violet-300" />
+                      <span class="text-sm">Label</span>
+                    </div>
+                  )}
+                  {build === "standalone" && (
+                    <div
+                      data-squircle-pill
+                      class="h-12 w-40 text-zinc-100"
+                      style={`${STANDALONE_BACKGROUND}; ${classes}`}
+                    />
+                  )}
+                  {build === "button" && (
+                    <button type="button" class={`${PILL} text-sm font-medium ${classes}`}>
+                      Tab to me
+                    </button>
+                  )}
+                </div>
+                <div>
+                  <p class="font-mono text-xs break-all text-zinc-200">
+                    {build === "standalone-side"
+                      ? `data-squircle-pill="${classes}"`
+                      : classes || "(no classes)"}
+                    {rtl && " · dir=rtl"}
+                  </p>
+                  <p class="mt-1 text-xs text-zinc-400">{note}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </main>
 
     <script>

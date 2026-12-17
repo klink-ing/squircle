@@ -13,30 +13,28 @@ import PillTailwindDemo from "../../components/PillTailwindDemo";
 
   <h3 class="mt-12 mb-6 text-lg font-semibold text-zinc-300">Squircle Corners</h3>
   <p class="mb-6 text-sm text-zinc-400">
-    Compare regular <code class="text-zinc-300">rounded-*</code> corners
-    with squircle <code class="text-zinc-300">squircle-*</code> corners at several radii.
+    Compare regular <code class="text-zinc-300">rounded-*</code> corners with squircle{" "}
+    <code class="text-zinc-300">squircle-*</code> corners at several radii.
   </p>
 
   <TailwindDemo client:load />
 
   <h3 class="mt-12 mb-6 text-lg font-semibold text-zinc-300">Pill Shapes</h3>
   <p class="mb-6 text-sm text-zinc-400">
-    Pill-shaped rectangles whose semicircular caps ease into the straight edges with no
-    jump in curvature, or in how fast it changes (G3), drawn by a Houdini paint worklet. Browsers without the
-    Paint API show the plain <code class="text-zinc-300">rounded-full</code> stadium instead.
+    Pill-shaped rectangles whose semicircular caps ease into the straight edges with no jump in
+    curvature, or in how fast it changes (G3), drawn by a Houdini paint worklet. Browsers without
+    the Paint API show the plain <code class="text-zinc-300">rounded-full</code> stadium instead.
   </p>
 
   <PillTailwindDemo client:load />
 
   <h3 class="mt-12 mb-4 text-lg font-semibold text-zinc-300">Edit on StackBlitz</h3>
-  <DemoEmbed
-    client:load
-    projectPath="website/examples/tailwind"
-    file="src/App.tsx"
-    height={600}
-  />
+  <DemoEmbed client:load projectPath="website/examples/tailwind" file="src/App.tsx" height={600} />
   <p class="mt-4 text-sm text-zinc-500">
-    Powered by <a href="https://stackblitz.com" class="text-indigo-400 hover:underline">StackBlitz</a>.
-    Requires a Chromium-based browser.
+    Powered by{" "}
+    <a href="https://stackblitz.com" class="text-indigo-400 hover:underline">
+      StackBlitz
+    </a>
+    . Requires a Chromium-based browser.
   </p>
 </Layout>

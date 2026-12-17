@@ -1425,6 +1425,7 @@ export const twMerge = extendTailwindMerge(squircleMergeConfig);
 
 ````js
 import * as stylex from "@stylexjs/stylex";
+// src/stylex.ts
 /*!
  * @klinking/squircle — MIT License — Copyright (c) 2026 Chris Klink
  * https://squircle.klink.ing/ · https://github.com/klink-ing/squircle
