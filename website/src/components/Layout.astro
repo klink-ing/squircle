@@ -20,48 +20,42 @@ const { title } = Astro.props;
   </head>
   <body class="min-h-screen bg-zinc-950 text-zinc-100">
     <header class="mx-auto max-w-5xl px-4 py-12">
-        <div>
-          <h1 class="text-3xl font-bold">@klinking/squircle</h1>
-          <div class="mt-1 flex gap-3">
-            <a
-              href="https://github.com/klink-ing/squircle"
-              class="inline-block text-sm text-indigo-400 hover:underline"
-              >GitHub</a
-            >
-            <a
-              href="/demos"
-              class="inline-block text-sm text-indigo-400 hover:underline"
-              >Demos</a
-            >
-          </div>
+      <div>
+        <h1 class="text-3xl font-bold">@klinking/squircle</h1>
+        <div class="mt-1 flex gap-3">
+          <a
+            href="https://github.com/klink-ing/squircle"
+            class="inline-block text-sm text-indigo-400 hover:underline"
+          >
+            GitHub
+          </a>
+          <a href="/demos" class="inline-block text-sm text-indigo-400 hover:underline">
+            Demos
+          </a>
         </div>
-        <p class="mt-2 text-zinc-400">
-          We all love the squircle! It's great, we can use it to make corners
-          feel <i>extra</i> smooth. Gives that little bit of zhuzh. Others can tell
-          you all about the math and why we love it. And now we can use them in CSS!
-          There's just one problem... for the same border-radius, the squircle will
-          look less rounded than the circle. That's where this package comes in.
-        </p>
+      </div>
+      <p class="mt-2 text-zinc-400">
+        We all love the squircle! It's great, we can use it to make corners feel <i>extra</i>{" "}
+        smooth. Gives that little bit of zhuzh. Others can tell you all about the math and why we
+        love it. And now we can use them in CSS! There's just one problem... for the same
+        border-radius, the squircle will look less rounded than the circle. That's where this
+        package comes in.
+      </p>
     </header>
 
     <div class="mx-auto max-w-5xl px-4">
       <slot />
 
-      <footer
-        class="flex gap-4 border-t border-zinc-800 pt-6 text-xs text-zinc-600"
-      >
-        <a
-          href="https://www.npmjs.com/package/@klinking/squircle"
-          class="hover:text-zinc-400">npm</a
-        >
-        <a
-          href="https://github.com/klink-ing/squircle"
-          class="hover:text-zinc-400">GitHub</a
-        >
-        <a
-          href="https://caniuse.com/?search=corner-shape"
-          class="hover:text-zinc-400">Browser Support</a
-        >
+      <footer class="flex gap-4 border-t border-zinc-800 pt-6 text-xs text-zinc-600">
+        <a href="https://www.npmjs.com/package/@klinking/squircle" class="hover:text-zinc-400">
+          npm
+        </a>
+        <a href="https://github.com/klink-ing/squircle" class="hover:text-zinc-400">
+          GitHub
+        </a>
+        <a href="https://caniuse.com/?search=corner-shape" class="hover:text-zinc-400">
+          Browser Support
+        </a>
       </footer>
     </div>
   </body>
