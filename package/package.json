@@ -5,6 +5,7 @@
   "keywords": [
     "border-radius",
     "corner-shape",
+    "corner-smoothing",
     "squircle",
     "superellipse",
     "tailwind-plugin",
